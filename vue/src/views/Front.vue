@@ -64,6 +64,7 @@ if (!data.user?.id) {
 }
 const logout = () => {
   localStorage.removeItem('system-user')
+  localStorage.removeItem('token')
   router.push('/login')
   ElMessage.success("退出成功")
 }

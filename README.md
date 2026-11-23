@@ -159,8 +159,11 @@ Redis 默认是纯内存，重启后 `seckill:*` 与商品缓存会丢失；访�
 - 密码用 `BCryptPasswordEncoder` 加盐存储；`password` / `newPassword` 标为 Jackson `WRITE_ONLY`，只进不出。启动时批量把历史明文升级为密文，登录成功也会就地升级。
   为什么不是 `@JsonIgnore`：`User` 同时是注册/新增的入参，`@JsonIgnore` 会让反序列化也忽略该字段，注册时密码永远是 null。要做到「只写不读」必须用 `@JsonProperty(access = WRITE_ONLY)`。
 - `user` / `admin` 的 `updateById` 原本是全字段覆盖，改昵称时不传密码会把密文刷成 NULL；现已改成动态 `<set>`，密码为空就跳过该列。
+- **JWT 鉴权与三角色控制**：登录后由 `JwtUtil` 用 HS256 签发 token（subject 放 userId，claim 放用户名和角色），密钥走环境变量 `JWT_SECRET`；`AuthInterceptor` 统一拦截，白名单放行登录/注册/验证码/文件；`@RequireRole` 做方法级的「管理员 / 普通用户 / 外卖员」校验。身份存 `ThreadLocal`（`UserContext`），`afterCompletion` 里清理防止线程池复用串号。401 / 403 以业务码返回，前端统一处理并区分「掉登录」与「无权限」。
+- **敏感操作不信任前端传参**：下单、购物车、秒杀、收藏、评论、充值、接单等涉及归属的 `userId` 一律从 token 解析；改密码、改个人资料校验 token 身份与目标 id 一致，普通用户无法改他人信息。管理端的增删改查接口均加 `@RequireRole("管理员")`，普通用户 token 访问返回 403。
+  边界说明：`ThreadLocal` 不跨 `@Async` 线程，秒杀异步落库处显式传 userId；纯查询接口（商品/分类/轮播列表）只需登录，前后台共用。
 
 **有意保留（公开部署前必须补）**
 
-- 接口没有鉴权，`userId` 由前端传入，管理端接口可直接调用。生产需要 JWT + `HandlerInterceptor` 做身份与角色校验。这是本项目**明确知道边界、暂时不做**的部分——面试时应当主动说明，而不是声称做过权限控制。
-- 上传已在代码层限制 10MB、只允许图片后缀、UUID 重命名并做路径校验；`spring.servlet.multipart.max-file-size` 仍为 100MB，公开部署应收窄到与代码一致。
+- 上传已在代码层限制 10MB、只允许图片后缀、UUID 重命名并做路径校验；`spring.servlet.multipart.max-file-size` 仍为 100MB，公开部署应收窄到与代码一致。演示用的 JWT 密钥是占位默认值，上线必须设 `JWT_SECRET`。
+- 纯查询接口仅要求登录、未做字段级数据隔离（例如普通用户能按 id 查到他人公开信息）；如需上生产应补数据权限或接口收窄。

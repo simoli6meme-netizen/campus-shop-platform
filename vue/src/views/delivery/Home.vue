@@ -246,6 +246,7 @@ const menuGroups = [
 const go = (path) => {
   if (path === '__logout__') {
     localStorage.removeItem('system-user')
+    localStorage.removeItem('token')
     localStorage.removeItem('delivery-online')
     router.push('/login')
     return

@@ -131,6 +131,7 @@ const go = (path) => {
   if (path === '__logout__') {
     // 退出登录
     localStorage.removeItem('system-user')
+    localStorage.removeItem('token')
     router.push('/login')
     return
   }

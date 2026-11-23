@@ -57,3 +57,8 @@ logging:
   level:
     org.springframework.ai.chat.client.advisor: debug
     com.example.demo: debug
+
+jwt:
+  secret: ${JWT_SECRET:change-this-to-a-32-char-random-string-in-production}
+  expiration: 86400000   # 24 小时，单位毫秒
+

@@ -17,6 +17,11 @@ const request = axios.create({
 // 可以自请求发送前对请求做一些处理
 request.interceptors.request.use(config => {
     config.headers['Content-Type'] = 'application/json;charset=utf-8';
+    // JWT：统一携带 token，后端拦截器解析后做身份与角色校验
+    const token = localStorage.getItem('token')
+    if (token) {
+        config.headers['Authorization'] = 'Bearer ' + token
+    }
     return config
 }, error => {
     return Promise.reject(error)
@@ -35,10 +40,18 @@ request.interceptors.response.use(
         if (typeof res === 'string') {
             res = res ? JSON.parse(res) : res
         }
-        // 当权限验证不通过的时候给出提示
+        // 登录过期：清凭证并跳登录页
         if (res && res.code === '401') {
+            localStorage.removeItem('token')
+            localStorage.removeItem('system-user')
             ElMessage.error(res.msg || '登录已过期，请重新登录');
             router.push("/login")
+            return res
+        }
+        // 角色权限不足：只提示，不跳登录页
+        if (res && res.code === '403') {
+            ElMessage.error(res.msg || '无权限访问该功能')
+            return res
         }
         return res;
     },

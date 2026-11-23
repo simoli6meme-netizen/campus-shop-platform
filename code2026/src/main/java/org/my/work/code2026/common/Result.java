@@ -35,6 +35,20 @@ public class Result {
         result.setMsg(msg);
         return result;
     }
+    public static Result unauthorized(String msg) {
+        Result r = new Result();
+        r.setCode("401");
+        r.setMsg(msg);
+        return r;
+    }
+
+    public static Result forbidden(String msg) {
+        Result r = new Result();
+        r.setCode("403");
+        r.setMsg(msg);
+        return r;
+    }
+
 
 
     public String getCode() {

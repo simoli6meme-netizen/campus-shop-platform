@@ -3,6 +3,7 @@ package org.my.work.code2026.controller;
 
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import org.my.work.code2026.common.RequireRole;
 import org.my.work.code2026.common.Result;
 import org.my.work.code2026.entity.Admin;
 import org.my.work.code2026.service.AdminService;
@@ -15,6 +16,7 @@ import java.util.List;
  **/
 @RestController
 @RequestMapping("/admin")
+@RequireRole("管理员")
 public class AdminController {
 
     @Resource

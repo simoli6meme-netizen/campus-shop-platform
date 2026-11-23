@@ -3,6 +3,7 @@ package org.my.work.code2026.controller;
 
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import org.my.work.code2026.common.RequireRole;
 import org.my.work.code2026.common.Result;
 import org.my.work.code2026.entity.Carousel;
 import org.my.work.code2026.service.CarouselService;
@@ -24,6 +25,7 @@ public class CarouselController {
      * 新增
      */
     @PostMapping("/add")
+    @RequireRole("管理员")
     public Result add(@RequestBody Carousel carousel) {
         carouselService.add(carousel);
         return Result.success();
@@ -33,6 +35,7 @@ public class CarouselController {
      * 删除
      */
     @DeleteMapping("/delete/{id}")
+    @RequireRole("管理员")
     public Result deleteById(@PathVariable Integer id) {
         carouselService.deleteById(id);
         return Result.success();
@@ -42,6 +45,7 @@ public class CarouselController {
      * 修改
      */
     @PutMapping("/update")
+    @RequireRole("管理员")
     public Result updateById(@RequestBody Carousel carousel) {
         carouselService.updateById(carousel);
         return Result.success();

@@ -3,6 +3,7 @@ package org.my.work.code2026.controller;
 
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import org.my.work.code2026.common.RequireRole;
 import org.my.work.code2026.common.Result;
 import org.my.work.code2026.entity.Goods;
 import org.my.work.code2026.service.GoodsService;
@@ -24,6 +25,7 @@ public class GoodsController {
      * 新增
      */
     @PostMapping("/add")
+    @RequireRole("管理员")
     public Result add(@RequestBody Goods goods) {
         goodsService.add(goods);
         return Result.success();
@@ -33,6 +35,7 @@ public class GoodsController {
      * 删除
      */
     @DeleteMapping("/delete/{id}")
+    @RequireRole("管理员")
     public Result deleteById(@PathVariable Integer id) {
         goodsService.deleteById(id);
         return Result.success();
@@ -42,6 +45,7 @@ public class GoodsController {
      * 修改
      */
     @PutMapping("/update")
+    @RequireRole("管理员")
     public Result updateById(@RequestBody Goods goods) {
         goodsService.updateById(goods);
         return Result.success();
@@ -84,6 +88,7 @@ public class GoodsController {
 
     /** 调试用：列出当前 Redis 中的商品缓存 key，验证缓存写入与失效 */
     @GetMapping("/cacheKeys")
+    @RequireRole("管理员")
     public Result cacheKeys() {
         return Result.success(goodsService.cacheKeys());
     }

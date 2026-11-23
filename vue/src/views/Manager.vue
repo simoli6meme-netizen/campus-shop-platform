@@ -197,6 +197,7 @@ const logout = () => {
   router.push('/login')
   ElMessage.success('退出成功')
   localStorage.removeItem('system-user')
+  localStorage.removeItem('token')
 }
 
 // 小屏默认收起侧边栏，避免导航挤压内容

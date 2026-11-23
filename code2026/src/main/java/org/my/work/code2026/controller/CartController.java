@@ -3,7 +3,9 @@ package org.my.work.code2026.controller;
 
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import org.my.work.code2026.common.RequireRole;
 import org.my.work.code2026.common.Result;
+import org.my.work.code2026.common.UserContext;
 import org.my.work.code2026.entity.Cart;
 import org.my.work.code2026.service.CartService;
 import org.springframework.web.bind.annotation.*;
@@ -23,8 +25,10 @@ public class CartController {
     /**
      * 新增
      */
+    @RequireRole("普通用户")
     @PostMapping("/add")
     public Result add(@RequestBody Cart cart) {
+        cart.setUserId(UserContext.getUserId());
         cartService.add(cart);
         return Result.success();
     }

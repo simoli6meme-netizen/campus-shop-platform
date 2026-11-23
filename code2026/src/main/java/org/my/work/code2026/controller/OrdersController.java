@@ -3,7 +3,9 @@ package org.my.work.code2026.controller;
 
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import org.my.work.code2026.common.RequireRole;
 import org.my.work.code2026.common.Result;
+import org.my.work.code2026.common.UserContext;
 import org.my.work.code2026.entity.Orders;
 import org.my.work.code2026.service.OrdersService;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +27,7 @@ public class OrdersController {
      */
     @PostMapping("/add")
     public Result add(@RequestBody Orders orders) {
+        orders.setUserId(UserContext.getUserId());
         ordersService.add(orders);
         return Result.success();
     }
@@ -94,11 +97,12 @@ public class OrdersController {
     }
 
     /**
-     * 外卖员接单：{ id: 订单ID, deliveryId: 外卖员ID }
+     * 外卖员接单：{ id: 订单ID }，接单人从 token 解析
      */
     @PostMapping("/accept")
+    @RequireRole("外卖员")
     public Result accept(@RequestBody Orders orders) {
-        ordersService.accept(orders.getId(), orders.getDeliveryId());
+        ordersService.accept(orders.getId(), UserContext.getUserId());
         return Result.success();
     }
 
@@ -106,8 +110,9 @@ public class OrdersController {
      * 外卖员工作台统计：待接单 / 配送中 / 已完成
      */
     @GetMapping("/deliveryStats")
-    public Result deliveryStats(@RequestParam Integer deliveryId) {
-        return Result.success(ordersService.deliveryStats(deliveryId));
+    @RequireRole("外卖员")
+    public Result deliveryStats() {
+        return Result.success(ordersService.deliveryStats(UserContext.getUserId()));
     }
 
 }

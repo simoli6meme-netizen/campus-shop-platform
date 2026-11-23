@@ -129,12 +129,17 @@ const login = () => {
         .then(res => {
           if (res.code === '200') {
             ElMessage.success("登录成功")
-            localStorage.setItem('system-user', JSON.stringify(res.data))
-            if (res.data.role === "管理员") {
+            // 兼容后端改造前后：新后端返回 { userInfo, token }，旧后端直接返回账号对象
+            const user = res.data.userInfo || res.data
+            localStorage.setItem('system-user', JSON.stringify(user))
+            if (res.data.token) {
+              localStorage.setItem('token', res.data.token)
+            }
+            if (user.role === "管理员") {
               router.push('/manager/home')
-            } else if(res.data.role === "外卖员"){
+            } else if (user.role === "外卖员") {
               router.push('/delivery/home')
-            }else {
+            } else {
               router.push('/front/home')
             }
           } else {

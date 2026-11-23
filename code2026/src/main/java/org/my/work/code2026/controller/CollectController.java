@@ -4,6 +4,7 @@ package org.my.work.code2026.controller;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.my.work.code2026.common.Result;
+import org.my.work.code2026.common.UserContext;
 import org.my.work.code2026.entity.Collect;
 import org.my.work.code2026.service.CollectService;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ public class CollectController {
      */
     @PostMapping("/add")
     public Result add(@RequestBody Collect collect) {
+        collect.setUserId(UserContext.getUserId());
         collectService.add(collect);
         return Result.success();
     }

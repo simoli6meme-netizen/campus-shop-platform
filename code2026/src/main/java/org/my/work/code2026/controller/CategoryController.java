@@ -3,6 +3,7 @@ package org.my.work.code2026.controller;
 
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import org.my.work.code2026.common.RequireRole;
 import org.my.work.code2026.common.Result;
 import org.my.work.code2026.entity.Category;
 import org.my.work.code2026.service.CategoryService;
@@ -24,6 +25,7 @@ public class CategoryController {
      * 新增
      */
     @PostMapping("/add")
+    @RequireRole("管理员")
     public Result add(@RequestBody Category category) {
         categoryService.add(category);
         return Result.success();
@@ -33,6 +35,7 @@ public class CategoryController {
      * 删除
      */
     @DeleteMapping("/delete/{id}")
+    @RequireRole("管理员")
     public Result deleteById(@PathVariable Integer id) {
         categoryService.deleteById(id);
         return Result.success();
@@ -42,6 +45,7 @@ public class CategoryController {
      * 修改
      */
     @PutMapping("/update")
+    @RequireRole("管理员")
     public Result updateById(@RequestBody Category category) {
         categoryService.updateById(category);
         return Result.success();

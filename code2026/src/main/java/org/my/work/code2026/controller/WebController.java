@@ -8,7 +8,11 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import jakarta.annotation.Resource;
 import org.my.work.code2026.cache.CaptchaCache;
+import org.my.work.code2026.common.JwtUtil;
+import org.my.work.code2026.common.LoginUser;
+import org.my.work.code2026.common.RequireRole;
 import org.my.work.code2026.common.Result;
+import org.my.work.code2026.common.UserContext;
 import org.my.work.code2026.entity.*;
 import org.my.work.code2026.mapper.OrderDetailMapper;
 import org.my.work.code2026.service.*;
@@ -47,6 +51,9 @@ public class WebController {
 
     @Resource
     private DeliveryService deliveryService;
+
+    @Resource
+    private JwtUtil jwtUtil;
     /**
      * 默认请求接口
      */
@@ -91,7 +98,12 @@ public class WebController {
         if (ac == null) {
             return Result.error("登录失败，账号或密码错误");
         }
-        return Result.success(ac);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("userInfo", ac);
+        data.put("token", jwtUtil.generate(ac.getId(), ac.getUsername(), ac.getRole()));
+        return Result.success(data);
+
     }
 
     /**
@@ -135,6 +147,12 @@ public class WebController {
      */
     @PutMapping("/updatePassword")
     public Result updatePassword(@RequestBody Account account) {
+        // 只能改自己的密码：校验 token 里的身份与请求目标一致
+        LoginUser loginUser = UserContext.get();
+        if (loginUser == null || !Objects.equals(loginUser.getId(), account.getId())
+                || !Objects.equals(loginUser.getRole(), account.getRole())) {
+            return Result.forbidden("只能修改自己的密码");
+        }
         if ("管理员".equals(account.getRole())) {
             adminService.updatePassword(account);
         }
@@ -148,6 +166,7 @@ public class WebController {
     }
 
     @GetMapping("/count")
+    @RequireRole("管理员")
     public Result count() {
         List<Orders> ordersList = ordersService.selectAll(null).stream().filter(orders -> !orders.getStatus().equals("已取消")).toList();
         BigDecimal total = ordersList.stream().map(Orders::getTotal).reduce(BigDecimal::add).orElse(BigDecimal.ZERO);
@@ -165,6 +184,7 @@ public class WebController {
     }
 
     @GetMapping("/selectLine")
+    @RequireRole("管理员")
     public Result selectLine() {
         Date date = new Date();
         DateTime start = DateUtil.offsetDay(date, -6);
@@ -187,6 +207,7 @@ public class WebController {
 
 
     @GetMapping("/selectPie")
+    @RequireRole("管理员")
     public Result selectPie() {
         List<Map<String, Object>> list = new ArrayList<>();
         List<Category> categoryList = categoryService.selectAll(null);

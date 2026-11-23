@@ -4,6 +4,7 @@ package org.my.work.code2026.controller;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.my.work.code2026.common.Result;
+import org.my.work.code2026.common.UserContext;
 import org.my.work.code2026.entity.Recharge;
 import org.my.work.code2026.service.RechargeService;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ public class RechargeController {
      */
     @PostMapping("/add")
     public Result add(@RequestBody Recharge recharge) {
+        recharge.setUserId(UserContext.getUserId());
         rechargeService.add(recharge);
         return Result.success();
     }

@@ -4,6 +4,7 @@ package org.my.work.code2026.controller;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.my.work.code2026.common.Result;
+import org.my.work.code2026.common.UserContext;
 import org.my.work.code2026.entity.Comment;
 import org.my.work.code2026.service.CommentService;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ public class CommentController {
      */
     @PostMapping("/add")
     public Result add(@RequestBody Comment comment) {
+        comment.setUserId(UserContext.getUserId());
         commentService.add(comment);
         return Result.success();
     }

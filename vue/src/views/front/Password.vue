@@ -39,6 +39,7 @@ const updatePassword = () => {
 const logout = () => {
   router.push('/login')
   localStorage.removeItem('system-user')
+  localStorage.removeItem('token')
 }
 </script>
 
