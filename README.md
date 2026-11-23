@@ -4,7 +4,7 @@
 
 主要看点：
 
-- **AI 导购 Agent**：Spring AI `ChatClient` + 6 个 `@Tool` 工具调用，模型自主查 MySQL 真实商品数据；`ChatMemory` 多轮记忆；SSE 流式返回（`GET /ai/chat`）。
+- **AI 导购 Agent**：Spring AI `ChatClient` + 6 个 `@Tool` 工具调用，模型自主查 MySQL 真实商品数据；`ChatMemory` 多轮记忆；SSE 流式返回（`POST /ai/chat`，前端用 fetch 读流，因为 `EventSource` 只支持 GET）。
 - **限时秒杀**：Redis + Lua 原子扣库存与「一人一单」前置拦截，`seckill_record` 唯一索引兜底，`@Async` 线程池异步落库，失败补偿回滚库存；管理端可配置活动。
 - **Redis 商品缓存**：Cache-Aside 模式，空值防穿透、互斥锁防击穿、随机 TTL 防雪崩，事务提交后再删缓存。
 - **超时自动关单**：定时扫描 `close_deadline`，条件更新保证幂等，退款与库存回补统一走一条链路。
@@ -119,7 +119,7 @@ mysql -uroot -p code2026 < code2026/sql/order_timeout.sql
 
 | 模块 | 接口 |
 |---|---|
-| AI 导购 | `GET /ai/chat?prompt=...&chatId=...`（SSE 流式） |
+| AI 导购 | `POST /ai/chat`，body `{"prompt":"...","chatId":"..."}`（SSE 流式） |
 | 秒杀 | `GET /seckill/list`、`POST /seckill/{id}`、`GET /seckill/result`、`POST /seckill/preheat/{id}` |
 | 秒杀管理 | `POST /seckill/activity`、`PUT /seckill/activity/{id}/status`、`DELETE /seckill/activity/{id}` |
 | 商品 | `GET /goods/selectAll`、`GET /goods/selectById/{id}`、`GET /goods/cacheKeys`（缓存调试） |

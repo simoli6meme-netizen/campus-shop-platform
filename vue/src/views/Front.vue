@@ -155,7 +155,7 @@ const chat = reactive({
 })
 
 const chatId = ref('')
-let eventSource = null
+let abortController = null
 
 // 历史记录相关
 const historyVisible = ref(false)       // 历史抽屉是否显示
@@ -245,9 +245,9 @@ const closeChat = () => {
   persistCurrentChat()
 
   chatVisible.value = false
-  if (eventSource) {
-    eventSource.close()
-    eventSource = null
+  if (abortController) {
+    abortController.abort()
+    abortController = null
   }
   chat.loading = false
 }
@@ -258,9 +258,9 @@ const newChat = () => {
   persistCurrentChat()
 
   // 关闭旧连接
-  if (eventSource) {
-    eventSource.close()
-    eventSource = null
+  if (abortController) {
+    abortController.abort()
+    abortController = null
   }
 
   // 重置对话
@@ -291,9 +291,9 @@ const switchToHistory = (item) => {
   persistCurrentChat()
 
   // 关闭连接
-  if (eventSource) {
-    eventSource.close()
-    eventSource = null
+  if (abortController) {
+    abortController.abort()
+    abortController = null
   }
 
   // 载入历史
@@ -319,7 +319,23 @@ const scrollToBottom = () => {
   })
 }
 
-// ==================== 发送消息（SSE） ====================
+// ==================== 发送消息（SSE over fetch） ====================
+// EventSource 只能发 GET，而 prompt 要走 POST 提交；
+// 所以这里用 fetch 读 ReadableStream，按 SSE 规范自己切帧。
+const parseSseFrame = (frame) => {
+  let event = 'message'
+  const dataLines = []
+  for (const line of frame.split('\n')) {
+    if (line.startsWith('event:')) {
+      event = line.slice(6).trim()
+    } else if (line.startsWith('data:')) {
+      // 规范：去掉冒号后的一个前导空格
+      dataLines.push(line.slice(5).replace(/^ /, ''))
+    }
+  }
+  return { event, data: dataLines.join('\n') }
+}
+
 const sendMessage = async () => {
   const text = chatInput.value.trim()
   if (!text || chat.loading) return
@@ -333,44 +349,67 @@ const sendMessage = async () => {
   chat.loading = true
   scrollToBottom()
 
-  // 走相对路径：开发环境经 Vite proxy 转发到 localhost:9090，手机/别人访问也能通
-  const url = `${AI_BASE}/chat?prompt=${encodeURIComponent(text)}&chatId=${chatId.value}`
-  eventSource = new EventSource(url)
+  abortController = new AbortController()
+  let finished = false
 
-  eventSource.onmessage = (event) => {
-    const data = event.data
-    if (!data || data === '[DONE]') return
-    aiMsg.content += data
-    scrollToBottom()
-  }
+  try {
+    // 走相对路径：开发环境经 Vite proxy 转发到 localhost:9090，手机/别人访问也能通
+    const res = await fetch(`${AI_BASE}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: text, chatId: chatId.value }),
+      signal: abortController.signal
+    })
+    if (!res.ok || !res.body) {
+      throw new Error('HTTP ' + res.status)
+    }
 
-  eventSource.onerror = () => {
-    if (!aiMsg.content) {
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder('utf-8')
+    let buffer = ''
+
+    while (!finished) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+
+      // SSE 以空行分帧
+      let idx
+      while ((idx = buffer.indexOf('\n\n')) >= 0) {
+        const frame = buffer.slice(0, idx)
+        buffer = buffer.slice(idx + 2)
+        if (!frame.trim()) continue
+
+        const { event, data } = parseSseFrame(frame)
+        if (event === 'complete') {
+          finished = true
+          try { await reader.cancel() } catch (e) { /* 已断开，忽略 */ }
+          break
+        }
+        if (data && data !== '[DONE]') {
+          aiMsg.content += data
+          scrollToBottom()
+        }
+      }
+    }
+  } catch (e) {
+    // 主动中断（关闭面板 / 新建会话）不算错误
+    if (e.name !== 'AbortError' && !aiMsg.content) {
       aiMsg.content = 'AI 服务连接失败，请稍后再试'
     }
-    if (eventSource) {
-      eventSource.close()
-      eventSource = null
-    }
-    chat.loading = false
-  }
-
-  eventSource.addEventListener('complete', () => {
-    if (eventSource) {
-      eventSource.close()
-      eventSource = null
-    }
+  } finally {
+    abortController = null
     chat.loading = false
     scrollToBottom()
-  })
+  }
 }
 
 // ==================== 卸载清理 ====================
 onBeforeUnmount(() => {
   persistCurrentChat()
-  if (eventSource) {
-    eventSource.close()
-    eventSource = null
+  if (abortController) {
+    abortController.abort()
+    abortController = null
   }
 })
 
