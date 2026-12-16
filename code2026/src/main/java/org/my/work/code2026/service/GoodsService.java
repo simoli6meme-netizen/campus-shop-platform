@@ -10,6 +10,8 @@ import org.my.work.code2026.common.GoodsCache;
 import org.my.work.code2026.entity.Goods;
 import org.my.work.code2026.mapper.CartMapper;
 import org.my.work.code2026.mapper.GoodsMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,10 @@ public class GoodsService {
     @Resource
     GoodsCache goodsCache;
 
+    private static final Logger log = LoggerFactory.getLogger(GoodsService.class);
+
+    @Resource
+    private GoodsIndexService goodsIndexService;
     /**
      * 新增。写库成功后删缓存，下次读会重新回源（Cache-Aside）
      */
@@ -41,6 +47,7 @@ public class GoodsService {
         goods.setTime(now);
         goodsMapper.insert(goods);
         goodsCache.evictAllAfterCommit();
+        reindexQuietly(goods.getId());
     }
 
     /**
@@ -52,6 +59,7 @@ public class GoodsService {
         //删除下架对应的商品
         cartMapper.deleteByGoodsId(id);
         goodsCache.evictAllAfterCommit();
+        reindexQuietly(id);
     }
 
     /**
@@ -63,6 +71,7 @@ public class GoodsService {
             cartMapper.deleteByGoodsId(goods.getId());
         }
         goodsCache.evictAllAfterCommit();
+        reindexQuietly(goods.getId());
     }
 
     /**
@@ -116,4 +125,11 @@ public class GoodsService {
         return goodsCache.keys();
     }
 
+    private void reindexQuietly(Integer goodsId){
+        try {
+            goodsIndexService.reindexGoods(goodsId);
+        } catch (Exception e) {
+            log.warn("商品语义索引更新失败 goodsId={}，可稍后全量重建", goodsId, e);
+        }
+    }
 }

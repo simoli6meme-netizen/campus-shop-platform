@@ -28,6 +28,14 @@ spring:
       chat:
         options:
           model: deepseek-chat
+    model:
+      chat: openai
+      embedding: ollama
+    ollama:
+      base-url: http://localhost:11434
+      embedding:
+        model: bge-m3
+
 
 
 # 配置mybatis实体和xml映射

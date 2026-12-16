@@ -354,15 +354,27 @@ const sendMessage = async () => {
 
   try {
     // 走相对路径：开发环境经 Vite proxy 转发到 localhost:9090，手机/别人访问也能通
+    const token = localStorage.getItem('token')
     const res = await fetch(`${AI_BASE}/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {})
+      },
       body: JSON.stringify({ prompt: text, chatId: chatId.value }),
       signal: abortController.signal
     })
-    if (!res.ok || !res.body) {
+    if (!res.ok) {
       throw new Error('HTTP ' + res.status)
     }
+    // 未登录时拦截器回的是 JSON（不是 SSE），直接展示提示语
+    const ct = res.headers.get('content-type') || ''
+    if (!ct.includes('text/event-stream')) {
+      const data = await res.json().catch(() => ({}))
+      aiMsg.content = data.msg || '请先登录后再使用 AI 助手'
+      return
+    }
+
 
     const reader = res.body.getReader()
     const decoder = new TextDecoder('utf-8')
@@ -381,6 +393,10 @@ const sendMessage = async () => {
         if (!frame.trim()) continue
 
         const { event, data } = parseSseFrame(frame)
+        if (event === 'session') {
+          chatId.value = data   // 服务端签发的会话 id，之后沿用
+          continue
+        }
         if (event === 'complete') {
           finished = true
           try { await reader.cancel() } catch (e) { /* 已断开，忽略 */ }

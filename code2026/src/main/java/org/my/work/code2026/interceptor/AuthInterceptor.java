@@ -23,7 +23,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private static final String[] WHITE_LIST = {
             "/", "/login", "/register", "/captcha", "/error",
-            "/files/**", "/ai/chat", "/favicon.ico"
+            "/files/**", "/favicon.ico"
     };
 
     @Override

@@ -19,6 +19,15 @@ public class AiTools {
     @Resource
     private GoodsMapper goodsMapper;
 
+    @Resource
+    private HybridSearchService hybridSearchService;
+
+    @Tool(description = "按语义搜索在售商品，适合用户用描述性语言找东西，如‘想吃不胖的主食’‘办公室腰疼想换椅子’。返回最多 5 个商品。")
+    public String searchGoodsSemantic(@ToolParam(description = "用户的自然语言需求描述，尽量保留用户原话") String query){
+        List<Goods> list = hybridSearchService.search(query);
+        return format(list,"没有找到相关商品");
+    }
+
     @Tool(description = "根据商品名称关键词搜索小卖部在售商品。用于回答'有没有辣条'、'可乐多少钱'这类问题")
     public String searchGoods(
             @ToolParam(description = "商品名称关键词，比如'辣条'、'可乐'") String keyword) {

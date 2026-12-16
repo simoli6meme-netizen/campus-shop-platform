@@ -23,7 +23,7 @@
         delete from `goods` where id = #{id}
     </delete>
 
-    <insert id="insert" parameterType="org.my.work.code2026.entity.Goods" useGeneratedKeys="true">
+    <insert id="insert" parameterType="org.my.work.code2026.entity.Goods" useGeneratedKeys="true" keyProperty="id">
             insert into `goods`
             <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="id != null">id,</if>
