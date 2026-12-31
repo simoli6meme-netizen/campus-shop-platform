@@ -38,8 +38,12 @@ public class FileController {
 
     private static final Set<String> ALLOWED_EXT = Set.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
     private static final long MAX_SIZE = 10L * 1024 * 1024;
-    /** 下载路径参数白名单：不含斜杠与反斜杠，直接挡住 ../ 和绝对路径 */
-    private static final String SAFE_NAME = "[A-Za-z0-9._-]+";
+    /**
+     * 下载路径参数白名单：只做单段文件名校验，必须放行中文/空格等历史文件名
+     * （例如 1791723355748-男装卫衣.png、1791728038111-面包 .png），
+     * 但禁止路径分隔符与 ".."，真正的越界防护仍由 normalize + startsWith 兜底。
+     */
+    private static final String SAFE_NAME = "[\\p{L}\\p{N} ._\\-()（）·]+";
 
     /** 可选：显式指定上传目录；不配则取后端进程工作目录下的 files/ */
     @Value("${file.upload-dir:}")
@@ -101,12 +105,29 @@ public class FileController {
         }
     }
 
+    /** 文件名后缀兜底推断 MIME，避免 probeContentType 在部分系统返回 null 导致图片不渲染 */
+    private String guessContentType(String fileName) {
+        int dot = fileName.lastIndexOf('.');
+        if (dot < 0) {
+            return null;
+        }
+        return switch (fileName.substring(dot + 1).toLowerCase()) {
+            case "jpg", "jpeg" -> "image/jpeg";
+            case "png" -> "image/png";
+            case "gif" -> "image/gif";
+            case "webp" -> "image/webp";
+            case "bmp" -> "image/bmp";
+            default -> null;
+        };
+    }
+
     /**
      * 文件下载
      */
     @GetMapping("/download/{fileName}")
     public void download(@PathVariable String fileName, HttpServletResponse response) {
-        if (!fileName.matches(SAFE_NAME)) {
+        if (fileName == null || fileName.length() > 200 || ".".equals(fileName)
+                || fileName.contains("..") || !fileName.matches(SAFE_NAME)) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
@@ -117,9 +138,13 @@ public class FileController {
             return;
         }
         try {
+            // 图片给 inline，避免浏览器把它当成附件下载；下载参数保持 RFC 兼容
             response.setHeader("Content-Disposition",
-                    "attachment;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
+                    "inline;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
             String contentType = Files.probeContentType(target);
+            if (contentType == null) {
+                contentType = guessContentType(fileName);
+            }
             if (contentType != null) {
                 response.setContentType(contentType);
             }
