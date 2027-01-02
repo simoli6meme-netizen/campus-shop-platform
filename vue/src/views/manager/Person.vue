@@ -2,6 +2,7 @@
 import { reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from "@/utils/request";
+import { getUser, setUser } from "@/utils/auth";
 
 // ===== 图片地址处理 =====
 const BASE = import.meta.env.DEV
@@ -28,7 +29,7 @@ const emit = defineEmits(['updateUser'])
 
 const formRef = ref()
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   rules: {
     username: [
       { required: true, message: '请输入账号', trigger: 'blur' }
@@ -43,7 +44,7 @@ const loadUser = () => {
   request.get(`/admin/selectById/` + data.user.id).then(res => {
     Object.assign(data.user, res.data)
     // 存储最新用户信息
-    localStorage.setItem('system-user', JSON.stringify(res.data))
+    setUser(res.data)
     emit('updateUser')
   })
 }

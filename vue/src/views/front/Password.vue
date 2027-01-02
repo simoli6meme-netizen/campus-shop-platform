@@ -3,11 +3,12 @@ import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from "@/utils/request";
 import router from "@/router";
+import { clearAuth, getUser } from "@/utils/auth";
 
 const formRef = ref()
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   rules: {
     password: [
       { required: true, message: '请输入原密码', trigger: 'blur' }
@@ -37,9 +38,9 @@ const updatePassword = () => {
 }
 
 const logout = () => {
+  // 只清理用户端的凭证，骑手端 / 管理端保持登录
+  clearAuth()
   router.push('/login')
-  localStorage.removeItem('system-user')
-  localStorage.removeItem('token')
 }
 </script>
 

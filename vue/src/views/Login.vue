@@ -100,6 +100,7 @@ import { User, Lock } from "@element-plus/icons-vue";
 import request from "@/utils/request";
 import { ElMessage } from "element-plus";
 import router from "@/router";
+import { portalFromRole, setAuth } from "@/utils/auth";
 
 const data = reactive({
   // 默认改为「学生」，避免误以店主身份登录
@@ -131,10 +132,13 @@ const login = () => {
             ElMessage.success("登录成功")
             // 兼容后端改造前后：新后端返回 { userInfo, token }，旧后端直接返回账号对象
             const user = res.data.userInfo || res.data
-            localStorage.setItem('system-user', JSON.stringify(user))
-            if (res.data.token) {
-              localStorage.setItem('token', res.data.token)
+            // 按角色写入对应「端」的命名空间，不覆盖同浏览器里其它端的登录态
+            const portal = portalFromRole(user.role)
+            if (!portal) {
+              ElMessage.error('账号角色异常，请联系管理员')
+              return
             }
+            setAuth(portal, user, res.data.token)
             if (user.role === "管理员") {
               router.push('/manager/home')
             } else if (user.role === "外卖员") {

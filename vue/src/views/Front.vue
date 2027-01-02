@@ -2,6 +2,7 @@
 import { reactive, ref, nextTick, onMounted, onBeforeUnmount } from "vue";
 import router from "@/router";
 import { ElMessage } from "element-plus";
+import { clearAuth, getToken, getUser } from "@/utils/auth";
 
 // ===== 图片地址处理（用户头像用）=====
 const BASE = import.meta.env.DEV
@@ -28,7 +29,7 @@ const AI_BASE = import.meta.env.DEV
 
 //主页面
 const updateUser = () => {
-  data.user = JSON.parse(localStorage.getItem('system-user') || '{}')
+  data.user = getUser()
 }
 const search = () => {
   if (data.goodsName) {
@@ -37,7 +38,7 @@ const search = () => {
   }
 }
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   goodsName: null
 })
 
@@ -63,8 +64,8 @@ if (!data.user?.id) {
   router.push('/login')
 }
 const logout = () => {
-  localStorage.removeItem('system-user')
-  localStorage.removeItem('token')
+  // 只清理用户端的凭证，骑手端 / 管理端标签页保持登录
+  clearAuth()
   router.push('/login')
   ElMessage.success("退出成功")
 }
@@ -354,7 +355,7 @@ const sendMessage = async () => {
 
   try {
     // 走相对路径：开发环境经 Vite proxy 转发到 localhost:9090，手机/别人访问也能通
-    const token = localStorage.getItem('token')
+    const token = getToken()
     const res = await fetch(`${AI_BASE}/chat`, {
       method: 'POST',
       headers: {

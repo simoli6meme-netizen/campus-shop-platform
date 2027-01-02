@@ -78,6 +78,7 @@
 <script setup>
 import { reactive } from 'vue'
 import request from '@/utils/request'
+import { getUser } from '@/utils/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { planRoute, SHOP_NODE, orderTargetPoint } from '@/utils/campusMap'
 
@@ -97,7 +98,7 @@ const formatImg = (url) => {
 }
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   tableData: [],
   loading: false
 })

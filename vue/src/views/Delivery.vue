@@ -125,9 +125,10 @@
 import { reactive, computed, onMounted } from "vue";
 import router from "@/router";
 import { ElMessage } from "element-plus";
+import { clearAuth, getUser } from "@/utils/auth";
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   collapse: false,
   online: true
 })
@@ -149,7 +150,7 @@ if (!data.user?.id) {
 }
 
 const updateUser = () => {
-  data.user = JSON.parse(localStorage.getItem('system-user') || '{}')
+  data.user = getUser()
 }
 
 const toggleOnline = () => {
@@ -158,10 +159,10 @@ const toggleOnline = () => {
 }
 
 const logout = () => {
+  // 只清理骑手端的凭证，用户端 / 管理端标签页保持登录
+  clearAuth()
   router.push('/login')
   ElMessage.success('退出成功')
-  localStorage.removeItem('system-user')
-  localStorage.removeItem('token')
 }
 
 // 小屏默认收起侧边栏，避免导航挤压内容

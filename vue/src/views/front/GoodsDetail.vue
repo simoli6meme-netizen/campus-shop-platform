@@ -171,6 +171,7 @@
 import { reactive, ref, watch } from "vue";
 import router from "@/router";
 import request from "@/utils/request";
+import { getUser } from "@/utils/auth";
 import { ElMessage } from "element-plus";
 import { loadMyAddress, myAddressText } from "@/utils/myAddress";
 
@@ -193,7 +194,7 @@ const formatImg = (url) => {
 const forRef = ref()
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   id: router.currentRoute.value.query.id,
   goods: {},
   num: 1,

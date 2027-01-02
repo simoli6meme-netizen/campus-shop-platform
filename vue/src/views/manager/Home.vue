@@ -64,6 +64,7 @@
 <script setup>
 import { reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
+import { clearAuth, getUser } from '@/utils/auth'
 
 // ===== 图片地址处理（用户头像用）=====
 const BASE = import.meta.env.DEV
@@ -86,7 +87,7 @@ const formatImg = (url) => {
 const router = useRouter()
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   now: ''
 })
 
@@ -129,9 +130,8 @@ const menuGroups = [
 
 const go = (path) => {
   if (path === '__logout__') {
-    // 退出登录
-    localStorage.removeItem('system-user')
-    localStorage.removeItem('token')
+    // 退出登录：只清理管理端的凭证，用户端 / 骑手端保持登录
+    clearAuth()
     router.push('/login')
     return
   }

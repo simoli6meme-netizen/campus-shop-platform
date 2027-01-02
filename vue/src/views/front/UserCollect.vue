@@ -54,6 +54,7 @@
 
 <script setup>
 import request from "@/utils/request";
+import { getUser } from "@/utils/auth";
 import { reactive } from "vue";
 import router from "@/router";
 import { ElMessage } from "element-plus";
@@ -75,7 +76,7 @@ const formatImg = (url) => {
 }
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   pageNum: 1,
   pageSize: 4,
   total: 0,

@@ -1,4 +1,6 @@
 import {createRouter, createWebHistory} from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { isLoggedIn, portalFromPath } from '@/utils/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -61,6 +63,19 @@ const router = createRouter({
     { path: '/login', component: () => import('@/views/Login.vue') },
     { path: '/register', component: () => import('@/views/Register.vue') }
   ]
+})
+
+// 三角色守卫：每个端只认自己命名空间下的 token / 用户（角色必须与该端匹配），
+// 避免 A 端账号直接敲 B 端 / 管理端地址时串台进入。
+router.beforeEach((to) => {
+  const portal = portalFromPath(to.path)
+  // /login、/register 等公共页与根路径重定向不做校验
+  if (!portal) return true
+  if (!isLoggedIn(portal)) {
+    ElMessage.warning('请先登录')
+    return { path: '/login' }
+  }
+  return true
 })
 
 export default router

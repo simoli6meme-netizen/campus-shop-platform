@@ -80,6 +80,7 @@
 
 <script setup>
 import request from "@/utils/request";
+import { getUser } from "@/utils/auth";
 import { reactive, ref } from "vue";
 import { ElMessageBox, ElMessage } from "element-plus";
 import router from "@/router";
@@ -102,7 +103,7 @@ const formatImg = (url) => {
 
 const formRef = ref()
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   pageNum: 1,
   pageSize: 8,
   total: 0,

@@ -41,6 +41,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import request from '@/utils/request'
+import { getUser, setUser } from '@/utils/auth'
 import { ElMessage } from 'element-plus'
 
 const BASE = import.meta.env.DEV
@@ -65,7 +66,7 @@ const emit = defineEmits(['updateUser'])
 
 const formRef = ref()
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   rules: {
     name: [{ required: true, message: '请输入姓名', trigger: 'blur' }]
   }
@@ -75,7 +76,7 @@ const loadUser = () => {
   if (!data.user?.id) return
   request.get('/delivery/selectById/' + data.user.id).then(res => {
     Object.assign(data.user, res.data)
-    localStorage.setItem('system-user', JSON.stringify(data.user))
+    setUser(data.user)
   })
 }
 loadUser()
@@ -88,7 +89,7 @@ const handleAvatarSuccess = (res) => {
   data.user.avatar = res.data
   request.put('/delivery/update', data.user).then(r => {
     if (r.code === '200') {
-      localStorage.setItem('system-user', JSON.stringify(data.user))
+      setUser(data.user)
       emit('updateUser')
       ElMessage.success('头像已更新')
     } else {
@@ -102,7 +103,7 @@ const save = () => {
     if (!valid) return
     request.put('/delivery/update', data.user).then(res => {
       if (res.code === '200') {
-        localStorage.setItem('system-user', JSON.stringify(data.user))
+        setUser(data.user)
         emit('updateUser')
         ElMessage.success('保存成功')
       } else {

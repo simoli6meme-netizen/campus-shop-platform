@@ -95,12 +95,13 @@
 
 <script setup>
 import request from "@/utils/request";
+import { getUser, setUser } from "@/utils/auth";
 import { reactive, ref } from "vue";
 import { ElMessageBox, ElMessage } from "element-plus";
 
 const formRef = ref()
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   pageNum: 1,
   pageSize: 10,
   total: 0,
@@ -128,7 +129,7 @@ const loadAccount = () => {
   request.get(`/user/selectById/` + data.user.id).then(res => {
     data.user.account = res.data.account
     // 同步回 localStorage，避免其他页面读到的还是旧余额
-    localStorage.setItem('system-user', JSON.stringify(data.user))
+    setUser(data.user)
   }).catch(err => {
     console.error('加载余额失败:', err)
   })

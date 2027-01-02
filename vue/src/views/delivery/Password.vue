@@ -32,11 +32,12 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import request from '@/utils/request'
+import { getUser, setUser } from '@/utils/auth'
 import { ElMessage } from 'element-plus'
 
 const formRef = ref()
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   form: { oldPassword: '', newPassword: '', confirmPassword: '' },
   rules: {
     oldPassword: [{ required: true, message: '请输入原密码', trigger: 'blur' }],
@@ -81,7 +82,7 @@ const updatePassword = () => {
         ElMessage.success('密码修改成功')
         // 同步本地缓存里的密码，避免状态不一致
         data.user.password = newPassword
-        localStorage.setItem('system-user', JSON.stringify(data.user))
+        setUser(data.user)
         reset()
       } else {
         ElMessage.error(res.msg || '修改失败')

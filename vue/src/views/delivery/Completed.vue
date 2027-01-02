@@ -66,6 +66,7 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import request from '@/utils/request'
+import { getUser } from '@/utils/auth'
 
 const BASE = import.meta.env.DEV
     ? '/api'
@@ -83,7 +84,7 @@ const formatImg = (url) => {
 }
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   tableData: [],
   loading: false
 })

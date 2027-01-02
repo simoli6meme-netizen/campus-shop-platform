@@ -138,6 +138,7 @@ import { reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
+import { clearAuth, getUser } from '@/utils/auth'
 
 // ===== 图片地址处理 =====
 const BASE = import.meta.env.DEV
@@ -160,7 +161,7 @@ const formatImg = (url) => {
 const router = useRouter()
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   now: '',
   // 接单状态：刷新后保留
   online: localStorage.getItem('delivery-online') !== '0',
@@ -245,8 +246,8 @@ const menuGroups = [
 
 const go = (path) => {
   if (path === '__logout__') {
-    localStorage.removeItem('system-user')
-    localStorage.removeItem('token')
+    // 只清理骑手端的凭证，用户端 / 管理端保持登录
+    clearAuth()
     localStorage.removeItem('delivery-online')
     router.push('/login')
     return

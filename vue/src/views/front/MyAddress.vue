@@ -74,10 +74,11 @@ import { reactive } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import CampusMap from "@/components/CampusMap.vue";
 import { myAddressText } from "@/utils/myAddress";
+import { getUser } from "@/utils/auth";
 import { planRoute, nearestLandmark, SHOP_NODE } from "@/utils/campusMap";
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   picked: null,     // { x, y, landmark }
   contact: '',
   phone: '',

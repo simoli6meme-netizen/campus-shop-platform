@@ -117,12 +117,13 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import request from '@/utils/request'
+import { getUser } from '@/utils/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import CampusMap from '@/components/CampusMap.vue'
 import { SHOP_NODE, SHOP, orderTargetPoint } from '@/utils/campusMap'
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   orders: [],
   activeId: null,
   myLocation: null,

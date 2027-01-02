@@ -3,6 +3,7 @@ import { reactive, onMounted } from 'vue'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import request from "@/utils/request";
+import { getUser, setUser } from "@/utils/auth";
 
 const baseUrl = import.meta.env.VITE_BASE_URL
 
@@ -10,7 +11,7 @@ const baseUrl = import.meta.env.VITE_BASE_URL
 const emit = defineEmits(['updateUser'])
 
 const data = reactive({
-  user: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  user: getUser(),
   rules: {
     username: [
       { required: true, message: '请输入账号', trigger: 'blur' }
@@ -25,7 +26,7 @@ const loadUser = () => {
   request.get(`/user/selectById/` + data.user.id).then(res => {
     Object.assign(data.user, res.data)
     //存储最新用户信息
-    localStorage.setItem('system-user',JSON.stringify(res.data))
+    setUser(res.data)
     emit('updateUser')
   })
 }
